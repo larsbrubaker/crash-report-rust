@@ -1,0 +1,24 @@
+[package]
+name = "crash-report"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+authors = ["Lars Brubaker"]
+license = "MIT"
+repository = "https://github.com/larsbrubaker/crash-report-rust"
+description = "Panic reports for desktop Rust apps: saved on the crash, sent on the next start with the user's consent, symbolicated by the server."
+keywords = ["crash", "panic", "breakpad", "reporting"]
+categories = ["development-tools::debugging"]
+
+[dependencies]
+# Raw instruction pointers of the panicking thread, unresolved: the server names them.
+backtrace = "0.3"
+# The loaded modules, their load addresses and their build ids (PE, ELF, Mach-O).
+findshlibs = "0.10"
+# Build ids in Breakpad's spelling, the key the server stores symbols under.
+debugid = "0.8"
+uuid = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Blocking HTTPS for the upload, which runs on its own thread.
+ureq = "3"

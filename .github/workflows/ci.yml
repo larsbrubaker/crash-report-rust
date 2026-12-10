@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+
+  # The contract with the CrashReporter service, with real files: a release build of the demo
+  # (line tables only, as the apps' releases are built) panics, dump_syms makes its Breakpad
+  # symbols, and the report's debug id and offsets must match them.
+  symbols:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            program: crash_demo.exe
+          - os: ubuntu-latest
+            program: crash_demo
+          - os: macos-latest
+            program: crash_demo
+    runs-on: ${{ matrix.os }}
+    env:
+      CARGO_PROFILE_RELEASE_DEBUG: line-tables-only
+      # macOS: a .dSYM bundle beside the program, which dump_syms reads.
+      CARGO_PROFILE_RELEASE_SPLIT_DEBUGINFO: ${{ matrix.os == 'macos-latest' && 'packed' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo install dump_syms --locked
+      - run: cargo build --release --example crash_demo
+      - name: Panic once
+        shell: bash
+        run: |
+          set +e
+          target/release/examples/${{ matrix.program }} reports
+          test $? -ne 0
+      - name: Breakpad symbols
+        shell: bash
+        run: |
+          cd target/release/examples
+          case "${{ matrix.os }}" in
+            windows-latest) input=crash_demo.pdb ;;
+            macos-latest) input=$(ls -d crash_demo.dSYM ../deps/crash_demo-*.dSYM 2>/dev/null | head -1) ;;
+            *) input=crash_demo ;;
+          esac
+          echo "symbols from $input"
+          dump_syms "$input" > "$GITHUB_WORKSPACE/crash_demo.sym"
+          head -2 "$GITHUB_WORKSPACE/crash_demo.sym"
+      - name: Report matches symbols
+        shell: bash
+        run: python3 ci/check_contract.py reports/crash-reports/crash-*.json crash_demo.sym ${{ matrix.program }}
