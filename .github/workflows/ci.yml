@@ -19,7 +19,7 @@ jobs:
           components: clippy, rustfmt
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --check
-      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo clippy --all-targets --all-features -- -D warnings
       - run: cargo test
 
   # The contract with the CrashReporter service, with real files: a release build of the demo
@@ -59,10 +59,11 @@ jobs:
           cd target/release/examples
           case "${{ matrix.os }}" in
             windows-latest) input=crash_demo.pdb ;;
-            macos-latest) input=$(ls -d crash_demo.dSYM ../deps/crash_demo-*.dSYM 2>/dev/null | head -1) ;;
+            macos-latest) input=$(find .. -maxdepth 2 -name 'crash_demo*.dSYM' | head -1) ;;
             *) input=crash_demo ;;
           esac
-          echo "symbols from $input"
+          echo "symbols from '$input'"
+          test -n "$input"
           dump_syms "$input" > "$GITHUB_WORKSPACE/crash_demo.sym"
           head -2 "$GITHUB_WORKSPACE/crash_demo.sym"
       - name: Report matches symbols

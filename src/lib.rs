@@ -29,6 +29,8 @@
 //! them.
 
 mod modules;
+#[cfg(feature = "agg-gui")]
+pub mod prompt;
 mod report;
 mod upload;
 

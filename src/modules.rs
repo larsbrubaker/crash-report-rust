@@ -7,7 +7,7 @@
 //! `MODULE` line spells it.
 
 use debugid::DebugId;
-use findshlibs::{SharedLibrary, SharedLibraryId, TargetSharedLibrary};
+use findshlibs::{Segment, SharedLibrary, SharedLibraryId, TargetSharedLibrary};
 use serde::Serialize;
 
 /// One loaded module.
@@ -35,7 +35,8 @@ pub struct NativeFrame {
 pub fn loaded_modules() -> Vec<Module> {
     let mut modules = Vec::new();
     TargetSharedLibrary::each(|library| {
-        let start = library.actual_load_addr().0 as u64;
+        let first_segment = library.actual_load_addr().0 as u64;
+        let start = breakpad_base(library);
         let len = library.len() as u64;
         let path = library.name().to_string_lossy().into_owned();
         let name = path
@@ -47,10 +48,28 @@ pub fn loaded_modules() -> Vec<Module> {
             name,
             debug_id: library.debug_id().and_then(breakpad_id),
             start,
-            end: start.saturating_add(len),
+            end: first_segment.saturating_add(len),
         });
     });
     modules
+}
+
+/// The address Breakpad's symbol addresses count from.
+///
+/// findshlibs' `actual_load_addr` is where the module's first segment landed, which is the base
+/// on Linux (a PIE's first PT_LOAD is at 0) but not on Windows, where the first segment is
+/// `.text` at RVA 0x1000 and Breakpad counts from the image base (RVAs); macOS counts from
+/// `__TEXT`, which `__PAGEZERO` may precede.
+fn breakpad_base<L: SharedLibrary>(library: &L) -> u64 {
+    if cfg!(windows) {
+        return library.virtual_memory_bias().0 as u64;
+    }
+    if cfg!(target_os = "macos") {
+        if let Some(text) = library.segments().find(|s| s.name() == "__TEXT") {
+            return text.actual_virtual_memory_address(library).0 as u64;
+        }
+    }
+    library.actual_load_addr().0 as u64
 }
 
 /// The frame an instruction pointer makes: its module, that module's id, and its offset from

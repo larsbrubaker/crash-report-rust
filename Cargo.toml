@@ -22,3 +22,8 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # Blocking HTTPS for the upload, which runs on its own thread.
 ureq = "3"
+# The consent sheet for agg-gui apps (`prompt::sheet`).
+agg-gui = { version = "0.8", optional = true }
+
+[features]
+agg-gui = ["dep:agg-gui"]

@@ -7,9 +7,14 @@ fn load_settings(path: &str) -> String {
 }
 
 fn main() {
-    let dir = std::env::args().nth(1).expect("usage: crash_demo <reports folder>");
-    let _reporter =
-        crash_report::install(crash_report::Config::new(env!("CARGO_PKG_VERSION"), None, dir));
+    let dir = std::env::args()
+        .nth(1)
+        .expect("usage: crash_demo <reports folder>");
+    let _reporter = crash_report::install(crash_report::Config::new(
+        env!("CARGO_PKG_VERSION"),
+        None,
+        dir,
+    ));
     let settings = load_settings(std::hint::black_box("settings.json"));
     println!("{settings}");
 }
