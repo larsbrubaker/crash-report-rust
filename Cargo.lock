@@ -54,7 +54,7 @@ dependencies = [
 
 [[package]]
 name = "agg-gui"
-version = "0.8.2"
+version = "0.9.0"
 dependencies = [
  "agg-rust",
  "base64 0.22.1",
@@ -68,6 +68,7 @@ dependencies = [
  "qrcodegen",
  "rustls-rustcrypto",
  "rustybuzz",
+ "svgtypes",
  "tess2-rust",
  "ttf-parser",
  "ureq 3.6.0",
@@ -605,7 +606,7 @@ dependencies = [
 
 [[package]]
 name = "crash-report"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "agg-gui",
  "backtrace",
@@ -971,7 +972,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2179,7 +2180,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2572,7 +2573,7 @@ dependencies = [
  "getrandom 0.4.4",
  "once_cell",
  "rustix",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3518,11 +3519,11 @@ dependencies = [
 
 [[patch.unused]]
 name = "agg-gui-shell"
-version = "0.10.1"
+version = "0.11.0"
 
 [[patch.unused]]
 name = "agg-gui-wgpu"
-version = "0.10.1"
+version = "0.11.0"
 
 [[patch.unused]]
 name = "manifold-rust"
@@ -3530,7 +3531,7 @@ version = "0.19.8"
 
 [[patch.unused]]
 name = "ni-installer"
-version = "0.1.0"
+version = "0.2.0"
 
 [[patch.unused]]
 name = "ni-payload"
